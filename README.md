@@ -17,16 +17,34 @@ docker-compose up -d
 ```
 Esto levantará un servidor SFTP en `localhost:2222` con el usuario `foo` y contraseña `pass`.
 
-### 2. Iniciar el Backend
+### 2. Configurar Variables de Entorno del Backend
+
+Antes de iniciar el backend, crea el archivo `backend/.env` con las siguientes variables:
+
+```env
+GEMINI_API_KEY=tu_api_key_de_gemini
+GEMINI_MODEL=gemini-2.0-flash
+PORT=3001
+```
+
+| Variable | Descripción | Ejemplo |
+|---|---|---|
+| `GEMINI_API_KEY` | API Key de Google Gemini (obtenla en [Google AI Studio](https://aistudio.google.com/)) | `AIzaSy...` |
+| `GEMINI_MODEL` | Modelo de Gemini a utilizar | `gemini-2.0-flash` |
+| `PORT` | Puerto en el que correrá el servidor backend | `3001` |
+
+> **Nota:** El archivo `.env` está incluido en `.gitignore` para evitar exponer credenciales. Nunca lo subas al repositorio.
+
+### 3. Iniciar el Backend
 Abre una nueva terminal, ve a la carpeta `backend` y ejecuta:
 ```bash
 cd backend
 npm install
 npm run dev
 ```
-El servidor backend correrá en el puerto `3001`.
+El servidor backend correrá en el puerto definido en `PORT` (por defecto `3001`).
 
-### 3. Iniciar el Frontend
+### 4. Iniciar el Frontend
 Abre otra terminal, ve a la carpeta `frontend` y ejecuta:
 ```bash
 cd frontend
@@ -35,7 +53,7 @@ npm run dev
 ```
 La aplicación web estará disponible en `http://localhost:5173`.
 
-### 4. Flujo de Prueba
+### 5. Flujo de Prueba
 1. Abre tu navegador en `http://localhost:5173`.
 2. En el modal de conexión, completa los datos:
    - **Ruta Base Local:** Ingresa la ruta absoluta de la carpeta `sftp-data` que está en este proyecto. Por ejemplo: `/Users/TU_USUARIO/Developer/.../sftp-data`
