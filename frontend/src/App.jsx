@@ -4,8 +4,7 @@ import api from './api';
 import ConnectionModal from './components/ConnectionModal';
 import FileTree from './components/FileTree';
 import DiffViewerComponent from './components/DiffViewer';
-import DiagnosticAlert from './components/DiagnosticAlert';
-import AuditDashboard from './components/AuditDashboard';
+
 
 function App() {
   const [showModal, setShowModal] = useState(true);
@@ -19,10 +18,7 @@ function App() {
   const [localCode, setLocalCode] = useState('');
   const [remoteCode, setRemoteCode] = useState('');
 
-  const [diagnostic, setDiagnostic] = useState(null);
-  const [isEvaluating, setIsEvaluating] = useState(false);
-  
-  const [view, setView] = useState('auditor'); // 'auditor' | 'admin'
+
   const [toast, setToast] = useState(null); // { message, type }
 
   const showToast = (message, type = 'info', duration = 4000) => {
@@ -55,7 +51,6 @@ function App() {
 
   const handleLocalFileSelect = async (file) => {
     setActiveLocalFile(file);
-    setDiagnostic(null);
     try {
       const res = await api.get(`/local/read?filePath=${encodeURIComponent(file.path)}`);
       setLocalCode(res.data.content);
@@ -67,7 +62,6 @@ function App() {
 
   const handleRemoteFileSelect = async (file) => {
     setActiveRemoteFile(file);
-    setDiagnostic(null);
     try {
       const res = await api.get(`/remote/read?filePath=${encodeURIComponent(file.path)}`);
       setRemoteCode(res.data.content);
@@ -77,33 +71,6 @@ function App() {
     }
   };
 
-  const handleEvaluate = async () => {
-    if (!activeLocalFile || !activeRemoteFile) return;
-
-    if (localCode === remoteCode) {
-      showToast("No hay cambios entre el archivo local y remoto. No es necesario auditar.", "info");
-      return;
-    }
-
-    setIsEvaluating(true);
-    setDiagnostic(null);
-    showToast("Auditando código con Google Gemini...", "loading", 0);
-
-    try {
-      const res = await api.post('/ai/evaluate', {
-        localCode,
-        remoteCode,
-        filename: activeLocalFile.name
-      });
-      setDiagnostic(res.data);
-      setToast(null); // Limpiar toast de carga
-    } catch (err) {
-      console.error("Error en evaluación IA:", err);
-      showToast("Error 503: Servidor de IA sobrecargado o API Key inválida. Intenta nuevamente.", "error");
-    } finally {
-      setIsEvaluating(false);
-    }
-  };
 
   return (
     <>
@@ -115,13 +82,7 @@ function App() {
           SafeCode Guardian
         </div>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          {/* Botón "Oculto" (sin mucho estilo para que pase desapercibido) */}
-          <button 
-            style={{ background: 'none', border: 'none', color: 'var(--text-color-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-            onClick={() => setView(view === 'auditor' ? 'admin' : 'auditor')}
-          >
-            <Database size={16} /> Admin Logs
-          </button>
+
           
           <button className="btn btn-secondary" onClick={() => setShowModal(true)}>
             <Settings size={16} /> Configurar Conexión
@@ -130,10 +91,7 @@ function App() {
       </header>
 
       <main className="main-content">
-        {view === 'admin' ? (
-          <AuditDashboard />
-        ) : (
-          <>
+
             {/* Explorador Local */}
             <div className="explorer-container glass-panel">
           <div className="explorer-header">
@@ -156,21 +114,8 @@ function App() {
               <div><strong>Remoto:</strong> {activeRemoteFile ? activeRemoteFile.name : 'Ninguno seleccionado'}</div>
             </div>
             
-            <button 
-              className="btn" 
-              onClick={handleEvaluate} 
-              disabled={!activeLocalFile || !activeRemoteFile || isEvaluating}
-              style={{ background: 'linear-gradient(to right, #8b5cf6, #3b82f6)' }}
-            >
-              <Zap size={16} /> {isEvaluating ? 'Auditando...' : 'Auditar Código con IA'}
-            </button>
           </div>
 
-          {diagnostic && (
-            <div style={{ padding: '1rem', borderBottom: '1px solid var(--border-color)', background: 'rgba(0,0,0,0.2)' }}>
-              <DiagnosticAlert diagnostic={diagnostic} />
-            </div>
-          )}
 
           <div className="diff-content">
             {activeLocalFile || activeRemoteFile ? (
@@ -201,8 +146,7 @@ function App() {
             />
           </div>
         </div>
-          </>
-        )}
+
       </main>
 
       {/* Contenedor de Toasts */}
